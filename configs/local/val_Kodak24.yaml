@@ -1,0 +1,18 @@
+dataset:
+  target: idf.datasets.image_dataset.PairedDataset
+  params:
+    dataroot: /dataC/iedA/wzq/IDF/datasets/Kodak24
+    lq_folder: gaussian_50
+    gt_folder: clean
+    patch_size: null
+    augmentation: false
+    test: true
+    preload: false
+    parallel_preload: false
+data_loader:
+  batch_size: 1
+  shuffle: false
+  num_workers: 8
+  drop_last: false
+batch_transform:
+  target: idf.datasets.batch_transform.IdentityBatchTransform

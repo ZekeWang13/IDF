@@ -1,0 +1,48 @@
+data:
+  target: idf.datasets.data_module.BaseDataModule
+  params:
+    train_config: configs/local/train_data.yaml
+    val_config:
+    - configs/local/val_CBSD68.yaml
+    - configs/local/val_Kodak24.yaml
+    - configs/local/val_McMaster.yaml
+    - configs/local/val_Urban100.yaml
+model:
+  config: configs/models/idfnet.yaml
+  resume: null
+lightning:
+  seed: null
+  mode: fit
+  matmul_precision: null
+  trainer:
+    accelerator: gpu
+    precision: 32
+    devices:
+    - 0
+    default_root_dir: /dataC/iedA/wzq/IDF/runs/smoke
+    max_steps: 100
+    val_check_interval: 100
+    check_val_every_n_epoch: null
+    log_every_n_steps: 10
+    gradient_clip_val: 0.1
+    num_sanity_val_steps: 2
+  callbacks:
+  - target: pytorch_lightning.callbacks.LearningRateMonitor
+    params:
+      logging_interval: step
+  - target: pytorch_lightning.callbacks.ModelCheckpoint
+    params:
+      dirpath: /dataC/iedA/wzq/IDF/runs/smoke/checkpoints
+      every_n_train_steps: 100
+      save_last: true
+      save_top_k: 1
+  loggers:
+  - target: idf.models.loggers.LocalImageLogger
+    params:
+      save_dir: /dataC/iedA/wzq/IDF/runs/smoke
+      name: LocalImageLogger
+      version: smoke
+  - target: pytorch_lightning.loggers.CSVLogger
+    params:
+      save_dir: /dataC/iedA/wzq/IDF/runs/smoke
+      name: metrics

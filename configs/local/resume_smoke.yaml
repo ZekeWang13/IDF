@@ -1,0 +1,48 @@
+data:
+  target: idf.datasets.data_module.BaseDataModule
+  params:
+    train_config: configs/local/train_data.yaml
+    val_config:
+    - configs/local/val_data.yaml
+model:
+  config: configs/local/model.yaml
+  resume: null
+  fit_resume: E:/AI/runs/IDF/smoke/checkpoints/last.ckpt
+lightning:
+  seed: 42
+  mode: fit
+  matmul_precision: null
+  trainer:
+    accelerator: gpu
+    precision: 32
+    devices:
+    - 0
+    default_root_dir: E:/AI/runs/IDF/smoke
+    max_steps: 102
+    val_check_interval: 50
+    check_val_every_n_epoch: null
+    log_every_n_steps: 1
+    gradient_clip_val: 0.1
+    num_sanity_val_steps: 1
+    enable_progress_bar: false
+  callbacks:
+  - target: pytorch_lightning.callbacks.LearningRateMonitor
+    params:
+      logging_interval: step
+  - target: pytorch_lightning.callbacks.ModelCheckpoint
+    params:
+      dirpath: E:/AI/runs/IDF/smoke/checkpoints
+      every_n_train_steps: 50
+      save_last: true
+      save_top_k: -1
+      filename: step-{step}
+  loggers:
+  - target: pytorch_lightning.loggers.CSVLogger
+    params:
+      save_dir: E:/AI/runs/IDF/smoke
+      name: metrics
+  - target: idf.models.loggers.LocalImageLogger
+    params:
+      save_dir: E:/AI/runs/IDF/smoke
+      name: images
+      version: run
